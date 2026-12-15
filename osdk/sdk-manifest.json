@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-classifieds-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiClassifieds",
+  "ontologySha256": "d15ec0395ce6de641161fef7a9cd17f3f7f911c85fd51fe59f39d180e91f23b4",
+  "ontologyMetadataSha256": "dbe0ab0462daba4d63957af7c9ead37203b6181f32912d563beacd14514b1185",
+  "sdkTreeSha256": "a2abf22a1a129868b2d8d3b5a9bd63e74a672e5705993bd5342bef2bb739522a",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "b0b7f15a43b1d6e2c0b7d38a5899a5ec2317221db0b611644a73dfac7cf536db"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "91139295349deefe3311c4d1ed86b715f700d0f21902764a7a6a9fa4049fbef1"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "5c3ac555369756b5c314cef529655ea3b588fb824b4df2e8ebc6074d5ce8cd16"
+    },
+    {
+      "path": "sdk/ontology/actions/generateMatchProposal.ts",
+      "sha256": "fc7040fdce77f330abc741e160881e88100b79fa04c520e5dfa0c7a1e6723859"
+    },
+    {
+      "path": "sdk/ontology/actions/issueDeliveryToken.ts",
+      "sha256": "5ba68f0a6d3b175033c8ff532065d30f50821e116d26d2543e7fadfc1aea02f1"
+    },
+    {
+      "path": "sdk/ontology/actions/openIntroductionThread.ts",
+      "sha256": "6367da64b65cdd0bfb1d7e7612d0b2ac607d6a83b0f906eed8ec247d87faf512"
+    },
+    {
+      "path": "sdk/ontology/actions/publishListing.ts",
+      "sha256": "f3a2cd92b85f3941a40f250d0e050daaa09a2ee0fb780eeab77415933bd2e697"
+    },
+    {
+      "path": "sdk/ontology/actions/recordEscrowDecision.ts",
+      "sha256": "a961858e02785a39fcb5fa804f4a8b7ce5d705e9deba50c13807127ddea3b7af"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "0ff1f288c689d0097c7521ae2cd9070a30edaa7485badf6ab86c8e3fe478844d"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "13baa869a324327b5cb0405146c6aef69bc10f164aca539a7679dee1b6462ecb"
+    },
+    {
+      "path": "sdk/ontology/objects/DeliveryToken.ts",
+      "sha256": "0e520e05504415b9d12da626830a5f4cb6927e0ac506cc917a9ec1795298c743"
+    },
+    {
+      "path": "sdk/ontology/objects/DemandSignal.ts",
+      "sha256": "614093dc1156d5d4db007fe69efcb72afa2509436c75e750e567189969e0a652"
+    },
+    {
+      "path": "sdk/ontology/objects/EscrowDecision.ts",
+      "sha256": "df265ffc560bed0f80ca043660a8a9d635687e66c7889d679ef558e2aa105960"
+    },
+    {
+      "path": "sdk/ontology/objects/IntroductionThread.ts",
+      "sha256": "567d06d085bdeb2e8959a8ab9b9889b0b0064ffc4226ff29db841817ee56e879"
+    },
+    {
+      "path": "sdk/ontology/objects/Listing.ts",
+      "sha256": "bb32678ee5fb9a218d78ea51fb9861043dd7da0862d7cef5a5082508758fd5d9"
+    },
+    {
+      "path": "sdk/ontology/objects/MatchProposal.ts",
+      "sha256": "9b4c4a0072cb80aba8b04dfb3ab6228587bcfe3919c2cf4bdfde78fad5b10e6c"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
