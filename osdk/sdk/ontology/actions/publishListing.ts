@@ -17,6 +17,12 @@ export namespace publishListing {
       nullable: true;
       type: 'string';
     };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     category: {
       displayName: 'Category';
       multiplicity: false;
@@ -35,6 +41,12 @@ export namespace publishListing {
       nullable: false;
       type: 'boolean';
     };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -47,10 +59,10 @@ export namespace publishListing {
       nullable: false;
       type: 'string';
     };
-    listingId: {
-      displayName: 'ListingId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     postedAt: {
@@ -59,26 +71,20 @@ export namespace publishListing {
       nullable: true;
       type: 'timestamp';
     };
-    proposalId: {
-      displayName: 'ProposalId';
+    regionCode: {
+      displayName: 'RegionCode';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    region: {
-      displayName: 'Region';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    signalId: {
-      displayName: 'SignalId';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    sourceRepo: {
-      displayName: 'SourceRepo';
+    sourceDomain: {
+      displayName: 'SourceDomain';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -86,13 +92,7 @@ export namespace publishListing {
     title: {
       displayName: 'Title';
       multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
-    tokenId: {
-      displayName: 'TokenId';
-      multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'string';
     };
     updatedAt: {
@@ -110,10 +110,12 @@ export namespace publishListing {
   };
 
   /**
-   * Creates a new normalized listing from a source repository projection and marks it active.
+   * Publishes a new listing from a source domain into the unified classifieds surface, computing the SHA-256 validation digest and setting execution mode.
    */
   export interface Params {
     readonly body?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly category: ActionParam.PrimitiveType<'string'>;
 
@@ -121,25 +123,23 @@ export namespace publishListing {
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly listingId: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly postedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly proposalId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly regionCode?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly region: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly signalId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly sourceDomain: ActionParam.PrimitiveType<'string'>;
 
-    readonly sourceRepo: ActionParam.PrimitiveType<'string'>;
-
-    readonly title?: ActionParam.PrimitiveType<'string'> | null;
-
-    readonly tokenId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly title: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -149,7 +149,7 @@ export namespace publishListing {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Creates a new normalized listing from a source repository projection and marks it active.
+     * Publishes a new listing from a source domain into the unified classifieds surface, computing the SHA-256 validation digest and setting execution mode.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: publishListing.Params,
@@ -164,33 +164,33 @@ export namespace publishListing {
 }
 
 /**
- * Creates a new normalized listing from a source repository projection and marks it active.
+ * Publishes a new listing from a source domain into the unified classifieds surface, computing the SHA-256 validation digest and setting execution mode.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"string">} [body]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"string">} category
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} listingId
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"timestamp">} [postedAt]
- * @param {ActionParam.PrimitiveType<"string">} [proposalId]
- * @param {ActionParam.PrimitiveType<"string">} region
- * @param {ActionParam.PrimitiveType<"string">} [signalId]
- * @param {ActionParam.PrimitiveType<"string">} sourceRepo
- * @param {ActionParam.PrimitiveType<"string">} [title]
- * @param {ActionParam.PrimitiveType<"string">} [tokenId]
+ * @param {ActionParam.PrimitiveType<"string">} [regionCode]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} sourceDomain
+ * @param {ActionParam.PrimitiveType<"string">} title
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface publishListing extends ActionDefinition<publishListing.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'publishListing';
-    description: 'Creates a new normalized listing from a source repository projection and marks it active.';
+    description: 'Publishes a new listing from a source domain into the unified classifieds surface, computing the SHA-256 validation digest and setting execution mode.';
     displayName: 'Publish Listing';
     modifiedEntities: {
       Listing: {

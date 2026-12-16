@@ -6,111 +6,131 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-classifieds")
   (:iri-base "https://itonami.cloud/ns/itonami-classifieds#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :itonami-classifieds/Listing
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-classifieds/DomainGovernedArtifact])
-    (:primary-key :itonami-classifieds/listingId)
-    (:required [:itonami-classifieds/listingId :itonami-classifieds/sourceRepo :itonami-classifieds/category :itonami-classifieds/region :itonami-classifieds/title :itonami-classifieds/body :itonami-classifieds/postedAt :itonami-classifieds/signalId :itonami-classifieds/proposalId :itonami-classifieds/tokenId])
-    (:invariant "Every Listing must declare exactly one sourceRepo and must not duplicate content across categories.")
-    (:meaning "Normalizes entries from fleamarket, shigotoba, hc, and real-estate repos into the unified classifieds/listing display contract."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-classifieds/entityId)
+    (:required [:itonami-classifieds/entityId :itonami-classifieds/sourceDomain :itonami-classifieds/category :itonami-classifieds/title :itonami-classifieds/body :itonami-classifieds/regionCode :itonami-classifieds/postedAt])
+    (:invariant "Every listing must carry a sourceDomain from {fleamarket, shigotoba, hc, real-estate} and a validationDigest before publication.")
+    (:meaning "Aggregation surface contract"))
 
   (class :itonami-classifieds/DemandSignal
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-classifieds/DomainGovernedArtifact])
-    (:primary-key :itonami-classifieds/signalId)
-    (:required [:itonami-classifieds/signalId :itonami-classifieds/originRepo :itonami-classifieds/category :itonami-classifieds/region :itonami-classifieds/summary])
-    (:invariant "IntroductionThread.state must remain 'closed' until both consentA and consentB are true.")
-    (:meaning "Enforces that no introduction thread is opened until both parties have independently recorded consent."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-classifieds/entityId)
+    (:required [:itonami-classifieds/entityId :itonami-classifieds/signalType :itonami-classifieds/originDomain :itonami-classifieds/category :itonami-classifieds/summary :itonami-classifieds/regionCode :itonami-classifieds/isActive])
+    (:invariant "An IntroductionThread may only transition to active state when both participants have explicitly accepted the associated MatchProposal.")
+    (:meaning "Bilateral consent state machine"))
 
   (class :itonami-classifieds/MatchProposal
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-classifieds/DomainGovernedArtifact])
-    (:primary-key :itonami-classifieds/proposalId)
-    (:required [:itonami-classifieds/proposalId :itonami-classifieds/score :itonami-classifieds/rationale :itonami-classifieds/proposedAt :itonami-classifieds/consentState :itonami-classifieds/threadId])
-    (:invariant "EscrowDecision is considered approved only when providerCaptured, deliveryCompleted, disputeResolved, and humanApproved are all true.")
-    (:meaning "Requires provider capture, delivery completion, dispute resolution, and named human approval before releasing escrow."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-classifieds/entityId)
+    (:required [:itonami-classifieds/entityId :itonami-classifieds/score :itonami-classifieds/reason :itonami-classifieds/proposedAt :itonami-classifieds/isAccepted])
+    (:invariant "An EscrowDecision is valid only when providerCaptured, deliveryCompleted, and disputeResolved are all true and approverName is non-empty.")
+    (:meaning "Human approval gate"))
 
   (class :itonami-classifieds/IntroductionThread
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-classifieds/DomainGovernedArtifact])
-    (:primary-key :itonami-classifieds/threadId)
-    (:required [:itonami-classifieds/threadId :itonami-classifieds/state :itonami-classifieds/openedAt :itonami-classifieds/consentA :itonami-classifieds/consentB :itonami-classifieds/escrowId])
-    (:invariant "DeliveryToken.carrierId must be set at issuance and the token must never expose address fields to non-carrier consumers.")
-    (:meaning "Ensures that delivery capability tokens disclose recipient address only to the designated carrier and never to other parties."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-classifieds/entityId)
+    (:required [:itonami-classifieds/entityId :itonami-classifieds/participantAdid :itonami-classifieds/openedAt :itonami-classifieds/isEncrypted :itonami-classifieds/threadState :itonami-classifieds/piiWithheld])
+    (:invariant "A DeliveryToken must have addressWithheld=true and exactly one authorized carrierId; no other party may access the token.")
+    (:meaning "Capability restriction"))
 
   (class :itonami-classifieds/EscrowDecision
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-classifieds/DomainGovernedArtifact])
-    (:primary-key :itonami-classifieds/escrowId)
-    (:required [:itonami-classifieds/escrowId :itonami-classifieds/providerCaptured :itonami-classifieds/deliveryCompleted :itonami-classifieds/disputeResolved :itonami-classifieds/humanApproved :itonami-classifieds/decidedAt])
-    (:invariant "Every objectType primaryKey must be a SHA-256 content-addressed string; no property may store raw PII.")
-    (:meaning "Binds all entities to SHA-256 content addressing with participant DID and PII non-disclosure declarations."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-classifieds/entityId)
+    (:required [:itonami-classifieds/entityId :itonami-classifieds/decisionOutcome :itonami-classifieds/providerCaptured :itonami-classifieds/deliveryCompleted :itonami-classifieds/disputeResolved :itonami-classifieds/approverName :itonami-classifieds/decidedAt])
+    (:invariant "Every DemandSignal must record its originDomain and category; signals without provenance are rejected at admission.")
+    (:meaning "Origin tracking"))
 
   (class :itonami-classifieds/DeliveryToken
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-classifieds/DomainGovernedArtifact])
-    (:primary-key :itonami-classifieds/tokenId)
-    (:required [:itonami-classifieds/tokenId :itonami-classifieds/carrierId :itonami-classifieds/issuedAt :itonami-classifieds/expiresAt :itonami-classifieds/isActive])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-classifieds/entityId)
+    (:required [:itonami-classifieds/entityId :itonami-classifieds/carrierId :itonami-classifieds/issuedAt :itonami-classifieds/expiresAt :itonami-classifieds/isActive :itonami-classifieds/addressWithheld])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A capability token for address-free delivery, disclosing recipient information only to the designated carrier."))
+    (:meaning "A capability token for address-free delivery, disclosed only to the shipping carrier."))
 
-  (relation :itonami-classifieds/demandSignalForListing
+  (relation :itonami-classifieds/listingDemandSignals
+    (:from :itonami-classifieds/Listing)
+    (:to :itonami-classifieds/DemandSignal)
+    (:foreign-key :itonami-classifieds/entityId))
+
+  (relation :itonami-classifieds/demandMatchProposals
     (:from :itonami-classifieds/DemandSignal)
-    (:to :itonami-classifieds/Listing)
-    (:foreign-key :itonami-classifieds/signalId))
-
-  (relation :itonami-classifieds/proposalLinksSignalAndListing
-    (:from :itonami-classifieds/MatchProposal)
-    (:to :itonami-classifieds/Listing)
-    (:foreign-key :itonami-classifieds/proposalId))
-
-  (relation :itonami-classifieds/introductionFollowsProposal
-    (:from :itonami-classifieds/IntroductionThread)
     (:to :itonami-classifieds/MatchProposal)
-    (:foreign-key :itonami-classifieds/threadId))
+    (:foreign-key :itonami-classifieds/entityId))
 
-  (relation :itonami-classifieds/escrowGovernsIntroduction
-    (:from :itonami-classifieds/EscrowDecision)
+  (relation :itonami-classifieds/matchIntroductionThreads
+    (:from :itonami-classifieds/MatchProposal)
     (:to :itonami-classifieds/IntroductionThread)
-    (:foreign-key :itonami-classifieds/escrowId))
+    (:foreign-key :itonami-classifieds/entityId))
 
-  (relation :itonami-classifieds/deliveryTokenForListing
-    (:from :itonami-classifieds/DeliveryToken)
-    (:to :itonami-classifieds/Listing)
-    (:foreign-key :itonami-classifieds/tokenId))
+  (relation :itonami-classifieds/introductionEscrowDecisions
+    (:from :itonami-classifieds/IntroductionThread)
+    (:to :itonami-classifieds/EscrowDecision)
+    (:foreign-key :itonami-classifieds/entityId))
+
+  (relation :itonami-classifieds/escrowDeliveryTokens
+    (:from :itonami-classifieds/EscrowDecision)
+    (:to :itonami-classifieds/DeliveryToken)
+    (:foreign-key :itonami-classifieds/entityId))
+
+  (cross-relation :itonami-classifieds/itonamiClassifiedsToRepositoryAnchor
+    (:from :itonami-classifieds/Listing)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :itonami-classifieds/repositoryAnchorId))
+
+  (cross-relation :itonami-classifieds/itonamiClassifiedsToCanonicalParent
+    (:from :itonami-classifieds/Listing)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :itonami-classifieds/canonicalTargetId))
 
   (action :itonami-classifieds/publish-listing
     (:target :itonami-classifieds/Listing)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Creates a new normalized listing from a source repository projection and marks it active."))
+    (:meaning "Publishes a new listing from a source domain into the unified classifieds surface, computing the SHA-256 validation digest and setting execution mode."))
 
   (action :itonami-classifieds/generate-match-proposal
     (:target :itonami-classifieds/MatchProposal)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Invokes ossekkai to score and propose a candidate listing for a given demand signal."))
+    (:meaning "Invokes ossekkai to produce a scored, reasoned match proposal between demand signals without contacting either party."))
 
   (action :itonami-classifieds/open-introduction-thread
     (:target :itonami-classifieds/IntroductionThread)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Opens a nakoudo introduction thread only when both parties have recorded mutual consent."))
-
-  (action :itonami-classifieds/issue-delivery-token
-    (:target :itonami-classifieds/DeliveryToken)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Issues a capability token restricting address disclosure to the designated carrier only."))
+    (:meaning "Opens a nakoudo-mediated introduction thread after bilateral consent, initializing X3DH + Double Ratchet encrypted messaging."))
 
   (action :itonami-classifieds/record-escrow-decision
     (:target :itonami-classifieds/EscrowDecision)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Records an escrow judgment requiring provider capture, delivery completion, no dispute, and named human approval."))
+    (:meaning "Records an escrow decision requiring provider capture, delivery completion, no dispute, and named human approval."))
+
+  (action :itonami-classifieds/issue-delivery-token
+    (:target :itonami-classifieds/DeliveryToken)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Issues a capability token for address-free delivery, restricting disclosure to the designated shipping carrier only."))
 
 )

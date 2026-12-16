@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { IntroductionThread } from './IntroductionThread.js';
+import type { DeliveryToken } from './DeliveryToken.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,24 +18,41 @@ import type {
 
 export namespace EscrowDecision {
   export type PropertyKeys =
+    | 'approverName'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'decidedAt'
+    | 'decisionOutcome'
     | 'deliveryCompleted'
     | 'disputeResolved'
     | 'egressPermitted'
-    | 'escrowId'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'humanApproved'
+    | 'ontologyVerificationState'
     | 'providerCaptured'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly escrowDecisions: IntroductionThread.ObjectSet;
+    readonly deliveryTokens: DeliveryToken.ObjectSet;
+    readonly introductionThread: $SingleLinkAccessor<IntroductionThread>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'ApproverName'
+     */
+    readonly approverName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -47,6 +65,12 @@ export namespace EscrowDecision {
      *   display name: 'DecidedAt'
      */
     readonly decidedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DecisionOutcome'
+     */
+    readonly decisionOutcome: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -68,9 +92,9 @@ export namespace EscrowDecision {
     /**
      *   property status: active
      *
-     *   display name: 'EscrowId'
+     *   display name: 'EntityId'
      */
-    readonly escrowId: $PropType['string'];
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -86,15 +110,21 @@ export namespace EscrowDecision {
     /**
      *   property status: active
      *
-     *   display name: 'HumanApproved'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly humanApproved: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'ProviderCaptured'
      */
     readonly providerCaptured: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -128,16 +158,16 @@ export interface EscrowDecision extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'EscrowDecision';
-  primaryKeyApiName: 'escrowId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: EscrowDecision.ObjectSet;
     props: EscrowDecision.Props;
     linksType: EscrowDecision.Links;
     strictProps: EscrowDecision.StrictProps;
-    requiredProps: 'escrowId';
+    requiredProps: 'entityId';
     apiName: 'EscrowDecision';
-    description: 'An escrow judgment requiring provider capture, delivery completion, no dispute, and named human approval.';
+    description: 'An escrow decision requiring provider capture, delivery completion, no dispute, and named human approval.';
     displayName: 'Escrow Decision';
     icon: {
       type: 'blueprint';
@@ -146,18 +176,31 @@ export interface EscrowDecision extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      escrowDecisions: $ObjectMetadata.Link<IntroductionThread, true>;
+      deliveryTokens: $ObjectMetadata.Link<DeliveryToken, true>;
+      introductionThread: $ObjectMetadata.Link<IntroductionThread, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'escrowId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'ApproverName'
+       */
+      approverName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -170,6 +213,12 @@ export interface EscrowDecision extends $ObjectTypeDefinition {
        *   display name: 'DecidedAt'
        */
       decidedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DecisionOutcome'
+       */
+      decisionOutcome: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,9 +240,9 @@ export interface EscrowDecision extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EscrowId'
+       *   display name: 'EntityId'
        */
-      escrowId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,15 +258,21 @@ export interface EscrowDecision extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'HumanApproved'
+       *   display name: 'OntologyVerificationState'
        */
-      humanApproved: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'ProviderCaptured'
        */
       providerCaptured: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,7 +288,7 @@ export interface EscrowDecision extends $ObjectTypeDefinition {
     };
     rid: 'ri.EscrowDecision';
     status: 'ACTIVE';
-    titleProperty: 'escrowId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +298,7 @@ export const EscrowDecision = {
   type: 'object',
   apiName: 'EscrowDecision',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'escrowId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.EscrowDecision',
