@@ -11,17 +11,11 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace openIntroductionThread {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    consentA: {
-      displayName: 'ConsentA';
-      multiplicity: false;
-      nullable: false;
-      type: 'boolean';
-    };
-    consentB: {
-      displayName: 'ConsentB';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -35,10 +29,10 @@ export namespace openIntroductionThread {
       nullable: false;
       type: 'boolean';
     };
-    escrowId: {
-      displayName: 'EscrowId';
+    entityId: {
+      displayName: 'EntityId';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'string';
     };
     executionMode: {
@@ -53,22 +47,46 @@ export namespace openIntroductionThread {
       nullable: false;
       type: 'string';
     };
+    isEncrypted: {
+      displayName: 'IsEncrypted';
+      multiplicity: false;
+      nullable: false;
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     openedAt: {
       displayName: 'OpenedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    state: {
-      displayName: 'State';
+    participantAdid: {
+      displayName: 'ParticipantAdid';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    threadId: {
-      displayName: 'ThreadId';
+    piiWithheld: {
+      displayName: 'PiiWithheld';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    threadState: {
+      displayName: 'ThreadState';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -86,28 +104,34 @@ export namespace openIntroductionThread {
   };
 
   /**
-   * Opens a nakoudo introduction thread only when both parties have recorded mutual consent.
+   * Opens a nakoudo-mediated introduction thread after bilateral consent, initializing X3DH + Double Ratchet encrypted messaging.
    */
   export interface Params {
-    readonly consentA: ActionParam.PrimitiveType<'boolean'>;
-
-    readonly consentB?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly escrowId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
+    readonly isEncrypted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly openedAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly state: ActionParam.PrimitiveType<'string'>;
+    readonly participantAdid: ActionParam.PrimitiveType<'string'>;
 
-    readonly threadId: ActionParam.PrimitiveType<'string'>;
+    readonly piiWithheld?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly threadState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace openIntroductionThread {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Opens a nakoudo introduction thread only when both parties have recorded mutual consent.
+     * Opens a nakoudo-mediated introduction thread after bilateral consent, initializing X3DH + Double Ratchet encrypted messaging.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: openIntroductionThread.Params,
@@ -132,29 +156,32 @@ export namespace openIntroductionThread {
 }
 
 /**
- * Opens a nakoudo introduction thread only when both parties have recorded mutual consent.
+ * Opens a nakoudo-mediated introduction thread after bilateral consent, initializing X3DH + Double Ratchet encrypted messaging.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"boolean">} consentA
- * @param {ActionParam.PrimitiveType<"boolean">} [consentB]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} [escrowId]
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"boolean">} isEncrypted
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"timestamp">} openedAt
- * @param {ActionParam.PrimitiveType<"string">} state
- * @param {ActionParam.PrimitiveType<"string">} threadId
+ * @param {ActionParam.PrimitiveType<"string">} participantAdid
+ * @param {ActionParam.PrimitiveType<"boolean">} [piiWithheld]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [threadState]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface openIntroductionThread extends ActionDefinition<openIntroductionThread.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'openIntroductionThread';
-    description: 'Opens a nakoudo introduction thread only when both parties have recorded mutual consent.';
+    description: 'Opens a nakoudo-mediated introduction thread after bilateral consent, initializing X3DH + Double Ratchet encrypted messaging.';
     displayName: 'Open Introduction Thread';
     modifiedEntities: {
       IntroductionThread: {

@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-classifieds under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,25 +128,25 @@ export const objListing = defineObject({
   apiName: "Listing",
   displayName: "Listing",
   pluralDisplayName: "Listings",
-  description: "A normalized classifieds entry projected from fleamarket, shigotoba, hc, or real-estate sources into the unified card contract.",
-  primaryKeyPropertyApiName: "listingId",
-  titlePropertyApiName: "listingId",
+  description: "A classifieds listing projected from fleamarket, shigotoba, hc, or real-estate sources into the unified classifieds/listing display contract.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    listingId: str(),
-    sourceRepo: str(),
+    entityId: str(),
+    sourceDomain: str(),
     category: str(),
-    region: str(),
     title: str(),
     body: str(),
+    regionCode: str(),
     postedAt: ts(),
-    signalId: str(),
-    proposalId: str(),
-    tokenId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -110,22 +154,27 @@ export const objListing = defineObject({
 
 export const objDemandSignal = defineObject({
   apiName: "DemandSignal",
-  displayName: "Demand Signal (Need)",
-  pluralDisplayName: "Demand Signal (Need)s",
-  description: "A normalized 'Need' record expressing what a poster is looking for, used as input to match proposals.",
-  primaryKeyPropertyApiName: "signalId",
-  titlePropertyApiName: "signalId",
+  displayName: "Demand Signal",
+  pluralDisplayName: "Demand Signals",
+  description: "A normalized Need or Seed signal expressing what a participant is seeking or can provide, with provenance tracking.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    signalId: str(),
-    originRepo: str(),
+    entityId: str(),
+    signalType: str(),
+    originDomain: str(),
     category: str(),
-    region: str(),
     summary: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    regionCode: str(),
+    isActive: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -133,23 +182,25 @@ export const objDemandSignal = defineObject({
 
 export const objMatchProposal = defineObject({
   apiName: "MatchProposal",
-  displayName: "Match Proposal (Ossekkai)",
-  pluralDisplayName: "Match Proposal (Ossekkai)s",
-  description: "A scored candidate proposal generated by ossekkai that pairs a DemandSignal with a Listing; no contact is made at proposal time.",
-  primaryKeyPropertyApiName: "proposalId",
-  titlePropertyApiName: "proposalId",
+  displayName: "Match Proposal",
+  pluralDisplayName: "Match Proposals",
+  description: "A candidate match proposal generated by ossekkai with reason and score, not yet contacting either party.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    proposalId: str(),
+    entityId: str(),
     score: dbl(),
-    rationale: str(),
+    reason: str(),
     proposedAt: ts(),
-    consentState: str(),
-    threadId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isAccepted: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -157,23 +208,26 @@ export const objMatchProposal = defineObject({
 
 export const objIntroductionThread = defineObject({
   apiName: "IntroductionThread",
-  displayName: "Introduction Thread (Nakoudo)",
-  pluralDisplayName: "Introduction Thread (Nakoudo)s",
-  description: "A state machine that opens an introduction thread only after both parties have given mutual consent.",
-  primaryKeyPropertyApiName: "threadId",
-  titlePropertyApiName: "threadId",
+  displayName: "Introduction Thread",
+  pluralDisplayName: "Introduction Threads",
+  description: "A bilateral-consent introduction thread opened by nakoudo after both parties agree, using X3DH + Double Ratchet encrypted messaging.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    threadId: str(),
-    state: str(),
+    entityId: str(),
+    participantAdid: str(),
     openedAt: ts(),
-    consentA: bool(),
-    consentB: bool(),
-    escrowId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isEncrypted: bool(),
+    threadState: str(),
+    piiWithheld: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -183,21 +237,25 @@ export const objEscrowDecision = defineObject({
   apiName: "EscrowDecision",
   displayName: "Escrow Decision",
   pluralDisplayName: "Escrow Decisions",
-  description: "An escrow judgment requiring provider capture, delivery completion, no dispute, and named human approval.",
-  primaryKeyPropertyApiName: "escrowId",
-  titlePropertyApiName: "escrowId",
+  description: "An escrow decision requiring provider capture, delivery completion, no dispute, and named human approval.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    escrowId: str(),
+    entityId: str(),
+    decisionOutcome: str(),
     providerCaptured: bool(),
     deliveryCompleted: bool(),
     disputeResolved: bool(),
-    humanApproved: bool(),
+    approverName: str(),
     decidedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -205,39 +263,34 @@ export const objEscrowDecision = defineObject({
 
 export const objDeliveryToken = defineObject({
   apiName: "DeliveryToken",
-  displayName: "Delivery Capability Token",
-  pluralDisplayName: "Delivery Capability Tokens",
-  description: "A capability token for address-free delivery, disclosing recipient information only to the designated carrier.",
-  primaryKeyPropertyApiName: "tokenId",
-  titlePropertyApiName: "tokenId",
+  displayName: "Delivery Token",
+  pluralDisplayName: "Delivery Tokens",
+  description: "A capability token for address-free delivery, disclosed only to the shipping carrier.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    tokenId: str(),
+    entityId: str(),
     carrierId: str(),
     issuedAt: ts(),
     expiresAt: ts(),
     isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    addressWithheld: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkDemandSignalForListing = defineLink({
-  apiName: "demandSignalForListing",
+export const linkListingDemandSignals = defineLink({
+  apiName: "listingDemandSignals",
   one: {
-    object: objDemandSignal,
-    metadata: {
-      apiName: "matchedListings",
-      displayName: "matchedListings",
-      pluralDisplayName: "matchedListings",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
     object: objListing,
     metadata: {
       apiName: "demandSignals",
@@ -246,22 +299,22 @@ export const linkDemandSignalForListing = defineLink({
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "signalId",
-});
-
-export const linkProposalLinksSignalAndListing = defineLink({
-  apiName: "proposalLinksSignalAndListing",
-  one: {
-    object: objMatchProposal,
+  toMany: {
+    object: objDemandSignal,
     metadata: {
-      apiName: "proposedListings",
-      displayName: "proposedListings",
-      pluralDisplayName: "proposedListings",
+      apiName: "listing",
+      displayName: "listing",
+      pluralDisplayName: "listing",
       visibility: "NORMAL",
     },
   },
-  toMany: {
-    object: objListing,
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkDemandMatchProposals = defineLink({
+  apiName: "demandMatchProposals",
+  one: {
+    object: objDemandSignal,
     metadata: {
       apiName: "matchProposals",
       displayName: "matchProposals",
@@ -269,13 +322,22 @@ export const linkProposalLinksSignalAndListing = defineLink({
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "proposalId",
+  toMany: {
+    object: objMatchProposal,
+    metadata: {
+      apiName: "demandSignal",
+      displayName: "demandSignal",
+      pluralDisplayName: "demandSignal",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkIntroductionFollowsProposal = defineLink({
-  apiName: "introductionFollowsProposal",
+export const linkMatchIntroductionThreads = defineLink({
+  apiName: "matchIntroductionThreads",
   one: {
-    object: objIntroductionThread,
+    object: objMatchProposal,
     metadata: {
       apiName: "introductionThreads",
       displayName: "introductionThreads",
@@ -284,21 +346,21 @@ export const linkIntroductionFollowsProposal = defineLink({
     },
   },
   toMany: {
-    object: objMatchProposal,
+    object: objIntroductionThread,
     metadata: {
-      apiName: "introducingProposal",
-      displayName: "introducingProposal",
-      pluralDisplayName: "introducingProposal",
+      apiName: "matchProposal",
+      displayName: "matchProposal",
+      pluralDisplayName: "matchProposal",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "threadId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkEscrowGovernsIntroduction = defineLink({
-  apiName: "escrowGovernsIntroduction",
+export const linkIntroductionEscrowDecisions = defineLink({
+  apiName: "introductionEscrowDecisions",
   one: {
-    object: objEscrowDecision,
+    object: objIntroductionThread,
     metadata: {
       apiName: "escrowDecisions",
       displayName: "escrowDecisions",
@@ -307,21 +369,21 @@ export const linkEscrowGovernsIntroduction = defineLink({
     },
   },
   toMany: {
-    object: objIntroductionThread,
+    object: objEscrowDecision,
     metadata: {
-      apiName: "governedIntroduction",
-      displayName: "governedIntroduction",
-      pluralDisplayName: "governedIntroduction",
+      apiName: "introductionThread",
+      displayName: "introductionThread",
+      pluralDisplayName: "introductionThread",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "escrowId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkDeliveryTokenForListing = defineLink({
-  apiName: "deliveryTokenForListing",
+export const linkEscrowDeliveryTokens = defineLink({
+  apiName: "escrowDeliveryTokens",
   one: {
-    object: objDeliveryToken,
+    object: objEscrowDecision,
     metadata: {
       apiName: "deliveryTokens",
       displayName: "deliveryTokens",
@@ -330,28 +392,74 @@ export const linkDeliveryTokenForListing = defineLink({
     },
   },
   toMany: {
-    object: objListing,
+    object: objDeliveryToken,
     metadata: {
-      apiName: "tokenizedListing",
-      displayName: "tokenizedListing",
-      pluralDisplayName: "tokenizedListing",
+      apiName: "escrowDecision",
+      displayName: "escrowDecision",
+      pluralDisplayName: "escrowDecision",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "tokenId",
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "itonamiClassifiedsToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "itonamiClassifiedsGovernedRecords",
+      displayName: "itonamiClassifiedsGovernedRecords",
+      pluralDisplayName: "itonamiClassifiedsGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objListing,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "itonamiClassifiedsToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "itonamiClassifiedsDomainItems",
+      displayName: "itonamiClassifiedsDomainItems",
+      pluralDisplayName: "itonamiClassifiedsDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objListing,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionPublishListing = defineCreateObjectAction({
   objectType: objListing,
   apiName: "publish-listing",
   displayName: "Publish Listing",
-  description: "Creates a new normalized listing from a source repository projection and marks it active.",
+  description: "Publishes a new listing from a source domain into the unified classifieds surface, computing the SHA-256 validation digest and setting execution mode.",
   status: "active",
   parameterConfiguration: {
-    listingId: reqStr(),
-    sourceRepo: reqStr(),
+    entityId: reqStr(),
+    sourceDomain: reqStr(),
     category: reqStr(),
-    region: reqStr(),
+    title: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -364,12 +472,12 @@ export const actionGenerateMatchProposal = defineCreateObjectAction({
   objectType: objMatchProposal,
   apiName: "generate-match-proposal",
   displayName: "Generate Match Proposal",
-  description: "Invokes ossekkai to score and propose a candidate listing for a given demand signal.",
+  description: "Invokes ossekkai to produce a scored, reasoned match proposal between demand signals without contacting either party.",
   status: "active",
   parameterConfiguration: {
-    proposalId: reqStr(),
+    entityId: reqStr(),
     score: reqDbl(),
-    rationale: reqStr(),
+    reason: reqStr(),
     proposedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
@@ -383,32 +491,13 @@ export const actionOpenIntroductionThread = defineCreateObjectAction({
   objectType: objIntroductionThread,
   apiName: "open-introduction-thread",
   displayName: "Open Introduction Thread",
-  description: "Opens a nakoudo introduction thread only when both parties have recorded mutual consent.",
+  description: "Opens a nakoudo-mediated introduction thread after bilateral consent, initializing X3DH + Double Ratchet encrypted messaging.",
   status: "active",
   parameterConfiguration: {
-    threadId: reqStr(),
-    state: reqStr(),
+    entityId: reqStr(),
+    participantAdid: reqStr(),
     openedAt: reqTs(),
-    consentA: reqBool(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionIssueDeliveryToken = defineCreateObjectAction({
-  objectType: objDeliveryToken,
-  apiName: "issue-delivery-token",
-  displayName: "Issue Delivery Token",
-  description: "Issues a capability token restricting address disclosure to the designated carrier only.",
-  status: "active",
-  parameterConfiguration: {
-    tokenId: reqStr(),
-    carrierId: reqStr(),
-    issuedAt: reqTs(),
-    expiresAt: reqTs(),
+    isEncrypted: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -421,13 +510,32 @@ export const actionRecordEscrowDecision = defineCreateObjectAction({
   objectType: objEscrowDecision,
   apiName: "record-escrow-decision",
   displayName: "Record Escrow Decision",
-  description: "Records an escrow judgment requiring provider capture, delivery completion, no dispute, and named human approval.",
+  description: "Records an escrow decision requiring provider capture, delivery completion, no dispute, and named human approval.",
   status: "active",
   parameterConfiguration: {
-    escrowId: reqStr(),
+    entityId: reqStr(),
+    decisionOutcome: reqStr(),
     providerCaptured: reqBool(),
     deliveryCompleted: reqBool(),
-    disputeResolved: reqBool(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionIssueDeliveryToken = defineCreateObjectAction({
+  objectType: objDeliveryToken,
+  apiName: "issue-delivery-token",
+  displayName: "Issue Delivery Token",
+  description: "Issues a capability token for address-free delivery, restricting disclosure to the designated shipping carrier only.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    carrierId: reqStr(),
+    issuedAt: reqTs(),
+    expiresAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

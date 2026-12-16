@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { Listing } from './Listing.js';
+import type { MatchProposal } from './MatchProposal.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,23 +18,35 @@ import type {
 
 export namespace DemandSignal {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'category'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'originRepo'
-    | 'region'
-    | 'signalId'
+    | 'isActive'
+    | 'ontologyVerificationState'
+    | 'originDomain'
+    | 'regionCode'
+    | 'repositoryAnchorId'
+    | 'signalType'
     | 'summary'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly matchedListings: Listing.ObjectSet;
+    readonly listing: $SingleLinkAccessor<Listing>;
+    readonly matchProposals: MatchProposal.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -55,6 +68,12 @@ export namespace DemandSignal {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -67,21 +86,39 @@ export namespace DemandSignal {
     /**
      *   property status: active
      *
-     *   display name: 'OriginRepo'
+     *   display name: 'IsActive'
      */
-    readonly originRepo: $PropType['string'] | undefined;
+    readonly isActive: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Region'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly region: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SignalId'
+     *   display name: 'OriginDomain'
      */
-    readonly signalId: $PropType['string'];
+    readonly originDomain: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RegionCode'
+     */
+    readonly regionCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SignalType'
+     */
+    readonly signalType: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -121,17 +158,17 @@ export interface DemandSignal extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'DemandSignal';
-  primaryKeyApiName: 'signalId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: DemandSignal.ObjectSet;
     props: DemandSignal.Props;
     linksType: DemandSignal.Links;
     strictProps: DemandSignal.StrictProps;
-    requiredProps: 'signalId';
+    requiredProps: 'entityId';
     apiName: 'DemandSignal';
-    description: "A normalized 'Need' record expressing what a poster is looking for, used as input to match proposals.";
-    displayName: 'Demand Signal (Need)';
+    description: 'A normalized Need or Seed signal expressing what a participant is seeking or can provide, with provenance tracking.';
+    displayName: 'Demand Signal';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -139,18 +176,25 @@ export interface DemandSignal extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      matchedListings: $ObjectMetadata.Link<Listing, true>;
+      listing: $ObjectMetadata.Link<Listing, false>;
+      matchProposals: $ObjectMetadata.Link<MatchProposal, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'signalId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -172,6 +216,12 @@ export interface DemandSignal extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -184,21 +234,39 @@ export interface DemandSignal extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'OriginRepo'
+       *   display name: 'IsActive'
        */
-      originRepo: $PropertyDef<'string', 'nullable', 'single'>;
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Region'
+       *   display name: 'OntologyVerificationState'
        */
-      region: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SignalId'
+       *   display name: 'OriginDomain'
        */
-      signalId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      originDomain: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RegionCode'
+       */
+      regionCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SignalType'
+       */
+      signalType: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -220,7 +288,7 @@ export interface DemandSignal extends $ObjectTypeDefinition {
     };
     rid: 'ri.DemandSignal';
     status: 'ACTIVE';
-    titleProperty: 'signalId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -230,7 +298,7 @@ export const DemandSignal = {
   type: 'object',
   apiName: 'DemandSignal',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'signalId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.DemandSignal',

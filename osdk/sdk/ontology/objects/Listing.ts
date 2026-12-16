@@ -2,8 +2,8 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { DemandSignal } from './DemandSignal.js';
-import type { MatchProposal } from './MatchProposal.js';
-import type { DeliveryToken } from './DeliveryToken.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -20,26 +20,26 @@ import type {
 export namespace Listing {
   export type PropertyKeys =
     | 'body'
+    | 'canonicalTargetId'
     | 'category'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'listingId'
+    | 'ontologyVerificationState'
     | 'postedAt'
-    | 'proposalId'
-    | 'region'
-    | 'signalId'
-    | 'sourceRepo'
+    | 'regionCode'
+    | 'repositoryAnchorId'
+    | 'sourceDomain'
     | 'title'
-    | 'tokenId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly demandSignals: $SingleLinkAccessor<DemandSignal>;
-    readonly matchProposals: $SingleLinkAccessor<MatchProposal>;
-    readonly tokenizedListing: $SingleLinkAccessor<DeliveryToken>;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly demandSignals: DemandSignal.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
@@ -49,6 +49,12 @@ export namespace Listing {
      *   display name: 'Body'
      */
     readonly body: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -70,6 +76,12 @@ export namespace Listing {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -82,9 +94,9 @@ export namespace Listing {
     /**
      *   property status: active
      *
-     *   display name: 'ListingId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly listingId: $PropType['string'];
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -94,39 +106,27 @@ export namespace Listing {
     /**
      *   property status: active
      *
-     *   display name: 'ProposalId'
+     *   display name: 'RegionCode'
      */
-    readonly proposalId: $PropType['string'] | undefined;
+    readonly regionCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Region'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly region: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SignalId'
+     *   display name: 'SourceDomain'
      */
-    readonly signalId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'SourceRepo'
-     */
-    readonly sourceRepo: $PropType['string'] | undefined;
+    readonly sourceDomain: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'Title'
      */
     readonly title: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'TokenId'
-     */
-    readonly tokenId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -160,16 +160,16 @@ export interface Listing extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'Listing';
-  primaryKeyApiName: 'listingId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: Listing.ObjectSet;
     props: Listing.Props;
     linksType: Listing.Links;
     strictProps: Listing.StrictProps;
-    requiredProps: 'listingId';
+    requiredProps: 'entityId';
     apiName: 'Listing';
-    description: 'A normalized classifieds entry projected from fleamarket, shigotoba, hc, or real-estate sources into the unified card contract.';
+    description: 'A classifieds listing projected from fleamarket, shigotoba, hc, or real-estate sources into the unified classifieds/listing display contract.';
     displayName: 'Listing';
     icon: {
       type: 'blueprint';
@@ -178,18 +178,18 @@ export interface Listing extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      demandSignals: $ObjectMetadata.Link<DemandSignal, false>;
-      matchProposals: $ObjectMetadata.Link<MatchProposal, false>;
-      tokenizedListing: $ObjectMetadata.Link<DeliveryToken, false>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      demandSignals: $ObjectMetadata.Link<DemandSignal, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'listingId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
@@ -198,6 +198,12 @@ export interface Listing extends $ObjectTypeDefinition {
        *   display name: 'Body'
        */
       body: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -219,6 +225,12 @@ export interface Listing extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -231,9 +243,9 @@ export interface Listing extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ListingId'
+       *   display name: 'OntologyVerificationState'
        */
-      listingId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -243,39 +255,27 @@ export interface Listing extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ProposalId'
+       *   display name: 'RegionCode'
        */
-      proposalId: $PropertyDef<'string', 'nullable', 'single'>;
+      regionCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Region'
+       *   display name: 'RepositoryAnchorId'
        */
-      region: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SignalId'
+       *   display name: 'SourceDomain'
        */
-      signalId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'SourceRepo'
-       */
-      sourceRepo: $PropertyDef<'string', 'nullable', 'single'>;
+      sourceDomain: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'Title'
        */
       title: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'TokenId'
-       */
-      tokenId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -291,7 +291,7 @@ export interface Listing extends $ObjectTypeDefinition {
     };
     rid: 'ri.Listing';
     status: 'ACTIVE';
-    titleProperty: 'listingId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -301,7 +301,7 @@ export const Listing = {
   type: 'object',
   apiName: 'Listing',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'listingId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.Listing',

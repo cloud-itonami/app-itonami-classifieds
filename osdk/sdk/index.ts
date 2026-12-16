@@ -14,9 +14,11 @@ export {
   DeliveryToken,
   DemandSignal,
   EscrowDecision,
+  RepositoryAnchor,
   IntroductionThread,
   Listing,
   MatchProposal,
+  SekaiShushuDomain,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';
 export {} from './ontology/queries.js';

@@ -18,37 +18,34 @@ import type {
 
 export namespace IntroductionThread {
   export type PropertyKeys =
-    | 'consentA'
-    | 'consentB'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'escrowId'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
+    | 'isEncrypted'
+    | 'ontologyVerificationState'
     | 'openedAt'
-    | 'state'
-    | 'threadId'
+    | 'participantAdid'
+    | 'piiWithheld'
+    | 'repositoryAnchorId'
+    | 'threadState'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly governedIntroduction: $SingleLinkAccessor<EscrowDecision>;
-    readonly introductionThreads: MatchProposal.ObjectSet;
+    readonly escrowDecisions: EscrowDecision.ObjectSet;
+    readonly matchProposal: $SingleLinkAccessor<MatchProposal>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ConsentA'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly consentA: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ConsentB'
-     */
-    readonly consentB: $PropType['boolean'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -64,9 +61,9 @@ export namespace IntroductionThread {
     /**
      *   property status: active
      *
-     *   display name: 'EscrowId'
+     *   display name: 'EntityId'
      */
-    readonly escrowId: $PropType['string'] | undefined;
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -82,21 +79,45 @@ export namespace IntroductionThread {
     /**
      *   property status: active
      *
+     *   display name: 'IsEncrypted'
+     */
+    readonly isEncrypted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'OpenedAt'
      */
     readonly openedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'State'
+     *   display name: 'ParticipantAdid'
      */
-    readonly state: $PropType['string'] | undefined;
+    readonly participantAdid: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ThreadId'
+     *   display name: 'PiiWithheld'
      */
-    readonly threadId: $PropType['string'];
+    readonly piiWithheld: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ThreadState'
+     */
+    readonly threadState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,17 +151,17 @@ export interface IntroductionThread extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'IntroductionThread';
-  primaryKeyApiName: 'threadId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: IntroductionThread.ObjectSet;
     props: IntroductionThread.Props;
     linksType: IntroductionThread.Links;
     strictProps: IntroductionThread.StrictProps;
-    requiredProps: 'threadId';
+    requiredProps: 'entityId';
     apiName: 'IntroductionThread';
-    description: 'A state machine that opens an introduction thread only after both parties have given mutual consent.';
-    displayName: 'Introduction Thread (Nakoudo)';
+    description: 'A bilateral-consent introduction thread opened by nakoudo after both parties agree, using X3DH + Double Ratchet encrypted messaging.';
+    displayName: 'Introduction Thread';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -148,31 +169,25 @@ export interface IntroductionThread extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      governedIntroduction: $ObjectMetadata.Link<EscrowDecision, false>;
-      introductionThreads: $ObjectMetadata.Link<MatchProposal, true>;
+      escrowDecisions: $ObjectMetadata.Link<EscrowDecision, true>;
+      matchProposal: $ObjectMetadata.Link<MatchProposal, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'threadId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ConsentA'
+       *   display name: 'CanonicalTargetId'
        */
-      consentA: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ConsentB'
-       */
-      consentB: $PropertyDef<'boolean', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -188,9 +203,9 @@ export interface IntroductionThread extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EscrowId'
+       *   display name: 'EntityId'
        */
-      escrowId: $PropertyDef<'string', 'nullable', 'single'>;
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,21 +221,45 @@ export interface IntroductionThread extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'IsEncrypted'
+       */
+      isEncrypted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'OpenedAt'
        */
       openedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'State'
+       *   display name: 'ParticipantAdid'
        */
-      state: $PropertyDef<'string', 'nullable', 'single'>;
+      participantAdid: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ThreadId'
+       *   display name: 'PiiWithheld'
        */
-      threadId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      piiWithheld: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ThreadState'
+       */
+      threadState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -236,7 +275,7 @@ export interface IntroductionThread extends $ObjectTypeDefinition {
     };
     rid: 'ri.IntroductionThread';
     status: 'ACTIVE';
-    titleProperty: 'threadId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -246,7 +285,7 @@ export const IntroductionThread = {
   type: 'object',
   apiName: 'IntroductionThread',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'threadId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.IntroductionThread',

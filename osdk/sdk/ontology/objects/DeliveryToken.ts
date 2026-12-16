@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { Listing } from './Listing.js';
+import type { EscrowDecision } from './EscrowDecision.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,23 +17,39 @@ import type {
 
 export namespace DeliveryToken {
   export type PropertyKeys =
+    | 'addressWithheld'
+    | 'canonicalTargetId'
     | 'carrierId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'expiresAt'
     | 'governanceStatus'
     | 'isActive'
     | 'issuedAt'
-    | 'tokenId'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly deliveryTokens: Listing.ObjectSet;
+    readonly escrowDecision: $SingleLinkAccessor<EscrowDecision>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'AddressWithheld'
+     */
+    readonly addressWithheld: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -52,6 +68,12 @@ export namespace DeliveryToken {
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -85,9 +107,15 @@ export namespace DeliveryToken {
     /**
      *   property status: active
      *
-     *   display name: 'TokenId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly tokenId: $PropType['string'];
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -121,17 +149,17 @@ export interface DeliveryToken extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'DeliveryToken';
-  primaryKeyApiName: 'tokenId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: DeliveryToken.ObjectSet;
     props: DeliveryToken.Props;
     linksType: DeliveryToken.Links;
     strictProps: DeliveryToken.StrictProps;
-    requiredProps: 'tokenId';
+    requiredProps: 'entityId';
     apiName: 'DeliveryToken';
-    description: 'A capability token for address-free delivery, disclosing recipient information only to the designated carrier.';
-    displayName: 'Delivery Capability Token';
+    description: 'A capability token for address-free delivery, disclosed only to the shipping carrier.';
+    displayName: 'Delivery Token';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -139,18 +167,30 @@ export interface DeliveryToken extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      deliveryTokens: $ObjectMetadata.Link<Listing, true>;
+      escrowDecision: $ObjectMetadata.Link<EscrowDecision, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'tokenId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'AddressWithheld'
+       */
+      addressWithheld: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -169,6 +209,12 @@ export interface DeliveryToken extends $ObjectTypeDefinition {
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -202,9 +248,15 @@ export interface DeliveryToken extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'TokenId'
+       *   display name: 'OntologyVerificationState'
        */
-      tokenId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -220,7 +272,7 @@ export interface DeliveryToken extends $ObjectTypeDefinition {
     };
     rid: 'ri.DeliveryToken';
     status: 'ACTIVE';
-    titleProperty: 'tokenId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -230,7 +282,7 @@ export const DeliveryToken = {
   type: 'object',
   apiName: 'DeliveryToken',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'tokenId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.DeliveryToken',
